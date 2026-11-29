@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { LOCAL_API_KEY_PLACEHOLDER, getAuthStorageKeys, getModel, getModelsForProvider } from '@kenkaiiii/gg-core';
 import {
-  LMSTUDIO, MAX_SERVERS, MIN_CONTEXT, OLLAMA, OLLAMA_KEY, connectLocal, contextNote, downNote, forgetLocal, localModels, newServer, noModelsNote,
+  LMSTUDIO, MAX_SERVERS, MIN_CONTEXT, NVIDIA_NIM, OLLAMA, OLLAMA_KEY, connectLocal, contextNote, downNote, forgetLocal, localModels, newServer, noModelsNote,
   serverFor, serverList, serverUrl, syncLocal,
 } from '../local.mjs';
 
@@ -62,13 +62,25 @@ const mine = [
   { id: 'ollama', label: 'Fake', baseUrl: 'http://x/v1' }, { id: 'Bad/Id', label: 'x', baseUrl: 'http://x/v1' }, null, 'junk',
 ];
 const servers = serverList(mine);
-assert.deepEqual(servers.map((s) => s.id), ['ollama', 'lmstudio', 'gpu-box', 'llama']);
+assert.deepEqual(servers.map((s) => s.id), ['ollama', 'lmstudio', 'nvidia-nim', 'gpu-box', 'llama']);
 assert.equal(LMSTUDIO.baseUrl, 'http://127.0.0.1:1234/v1');
-assert.deepEqual(servers[2], { id: 'gpu-box', label: 'GPU box', baseUrl: 'http://10.0.0.5:8000/v1', kind: 'custom', custom: true, supportsImages: true });
-assert.equal('supportsImages' in servers[3], false, "images off lets the server say (llama.cpp reports it), it doesn't force no");
-assert.deepEqual(serverList(undefined).map((s) => s.id), ['ollama', 'lmstudio']);
+const gpuBox = servers.find((s) => s.id === 'gpu-box');
+assert.deepEqual(gpuBox, { id: 'gpu-box', label: 'GPU box', baseUrl: 'http://10.0.0.5:8000/v1', kind: 'custom', custom: true, supportsImages: true });
+const llama = servers.find((s) => s.id === 'llama');
+assert.equal('supportsImages' in llama, false, "images off lets the server say (llama.cpp reports it), it doesn't force no");
+assert.deepEqual(serverList(undefined).map((s) => s.id), ['ollama', 'lmstudio', 'nvidia-nim']);
 assert.equal(serverFor(servers, 'local/gpu-box/Qwen/Qwen3-VL-32B').label, 'GPU box');
 assert.equal(serverFor(servers, 'claude-opus-5-5'), undefined);
+
+// NVIDIA NIM is a built-in custom server, no allowlist: any model it serves can be picked.
+assert.equal(NVIDIA_NIM.id, 'nvidia-nim');
+assert.equal(NVIDIA_NIM.label, 'NVIDIA NIM');
+assert.equal(NVIDIA_NIM.baseUrl, 'https://integrate.api.nvidia.com/v1');
+assert.equal(NVIDIA_NIM.images, true);
+const nim = servers.find((s) => s.id === 'nvidia-nim');
+assert.deepEqual(nim, { id: 'nvidia-nim', label: 'NVIDIA NIM', baseUrl: 'https://integrate.api.nvidia.com/v1', kind: 'custom', custom: true, images: true });
+// A user can't reuse a built-in's id: newServer auto-renames instead.
+assert.equal(newServer([...servers], { label: 'NVIDIA NIM', baseUrl: 'https://integrate.api.nvidia.com/v1' }).server.id, 'nvidia-nim-2');
 
 // Addresses: http(s) only, no key inside it, /v1 added when only the host is given.
 assert.equal(serverUrl('http://127.0.0.1:8080'), 'http://127.0.0.1:8080/v1');
@@ -99,7 +111,7 @@ const auth2 = {
   hasCredentials: async (k) => creds.has(k),
   setLocalEndpoint: async (...a) => stored.push(a),
 };
-const gpu = servers[2];
+const gpu = servers.find((s) => s.id === 'gpu-box');
 const fake = (models) => async (e) => { seen.push([e.id, e.apiKey]); return { endpoint: e, reachable: true, models: models(e) }; };
 const vl = (id, o) => model(id, o);
 await connectLocal(auth2, gpu, { save: true, probe: fake(() => [vl('Qwen/Qwen3-VL-32B', { endpointId: 'gpu-box' })]) });

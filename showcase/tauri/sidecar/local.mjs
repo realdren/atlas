@@ -9,7 +9,8 @@ import {
 export const OLLAMA = DEFAULT_LOCAL_ENDPOINTS.find((e) => e.id === 'ollama');
 export const OLLAMA_KEY = localAuthStorageKey(OLLAMA.id);
 export const LMSTUDIO = { id: 'lmstudio', label: 'LM Studio', baseUrl: 'http://127.0.0.1:1234/v1', kind: 'lmstudio' };
-export const BUILT_IN = [OLLAMA, LMSTUDIO];
+export const NVIDIA_NIM = { id: 'nvidia-nim', label: 'NVIDIA NIM', baseUrl: 'https://integrate.api.nvidia.com/v1', kind: 'custom', custom: true, images: true };
+export const BUILT_IN = [OLLAMA, LMSTUDIO, NVIDIA_NIM];
 export const MAX_SERVERS = 8;
 // Requests are fitted to half the window, and the system prompt and tools alone are about 12.6k tokens.
 export const MIN_CONTEXT = 32_768;

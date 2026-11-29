@@ -2,26 +2,28 @@
 
 ## Done
 
-- Read `AGENTS.md`, `CONTRIBUTING.md`, and `docs/ATLAS-DEV-GUIDE.md` in full.
-- Created and switched to `feat/phase-0`; configured `core.hooksPath` as `.githooks`.
-- Phase 0 dependency install: `npm ci` succeeded on the second attempt (302 packages added, 303 audited).
-- Phase 0 test run: `npm test` executed fully. All test files before `safety.test.mjs` passed, and the safety-file/command/MCP/skills/data-folder subtests inside `safety.test.mjs` passed. The suite stops at `safety.test.mjs` line 541 with `EPERM: operation not permitted, symlink` — a Windows symlink-permission issue (Developer Mode not enabled, no symlink privilege). Remaining test files after `safety.test.mjs` did not run.
-- No source code, tests, safety rules, dependencies, Rust files, or web files were changed. Phase 0 made no code changes as required.
+- Phase 0 baseline complete (committed on `feat/phase-0`): read AGENTS.md, CONTRIBUTING.md, docs/ATLAS-DEV-GUIDE.md; `npm ci` + `npm test` ran (safety.test.mjs stops at Windows symlink EPERM — environmental, pre-existing).
+- Phase 1 Step 1: Added `nvidia-nim` as a built-in custom server in `local.mjs`:
+  - id: `nvidia-nim`, label: `NVIDIA NIM`, baseUrl: `https://integrate.api.nvidia.com/v1`, images: true
+  - Added to `BUILT_IN` so it appears in the server list by default
+  - No allowlist: any model NIM serves can be picked freely after adding the API key (deviates from guide's allowlist plan per user request)
+- `test/local.test.mjs` updated: serverList assertions include `nvidia-nim`; added NIM-specific tests (id, label, baseUrl, images, serverList output, auto-rename on id collision)
+- `test/local.test.mjs` passes standalone: "local: ok"
+- Full `npm test`: all tests pass until same pre-existing safety.test.mjs symlink EPERM (Windows, no Developer Mode)
 
 ## In progress
 
-- None. Phase 0 baseline is complete; the symlink test failure is environmental and pre-existing.
+- None. Phase 1 Step 1 ready to commit.
 
 ## Decisions
 
-- Do not skip, disable, or weaken the failing symlink test; fix the test environment instead.
-- No `build.sh dev` run was needed because no Rust or web files changed.
-- Commit `docs/PROGRESS.md` on `feat/phase-0` to close out Phase 0, then proceed to Phase 1 (models).
+- No allowlist for NIM models — user selects freely after adding API key (deviates from guide's Phase 1 allowlist plan, per user instruction).
+- `images: true` on NIM server so vision models are offered.
+- `build.sh dev` not needed: no Rust or web files changed.
+- Do not skip/disable/weaken the failing symlink test; it's environmental.
 
 ## Gotchas
 
-- Windows PowerShell 5.1 rejected `npm ci && npm test` at parse time. Use sequential commands instead.
-- The first `npm ci` attempt failed with `ECONNRESET` and temporary `EPERM` cleanup warnings; the retry succeeded.
-- `npm ci` reported 4 moderate-severity audit findings and 7 packages with install scripts not covered by `allowScripts`. No dependency or audit-fix changes were made.
-- Earlier symlink cases reported `symlink cases skipped: EPERM`; the later read-only-folder test does not skip its symlink setup and therefore stops the suite on this machine.
-- Cannot enable Windows Developer Mode (HKLM registry write denied) from this session.
+- Windows PowerShell 5.1 rejects `npm ci && npm test` at parse time; use sequential commands.
+- Cannot enable Windows Developer Mode (HKLM registry write denied).
+- `npm test` stops at safety.test.mjs line 541 (symlink EPERM) — same as Phase 0 baseline.
