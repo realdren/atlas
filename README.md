@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/art/jarvis-orb.gif" width="180" alt="JARVIS, a glowing orb of light that ripples as it speaks">
+<img src="docs/art/jarvis-orb.gif" width="180" alt="Atlas, a glowing orb of light that ripples as it speaks">
 
-<h1>Jarvis</h1>
+<h1>Atlas</h1>
 
-<p><strong>Talk to your computer like Jarvis.</strong></p>
+<p><strong>Talk to your computer like Atlas.</strong></p>
 
 <p>It sees your screen, points, draws, clicks and calls tools, all grounded in your second brain.</p>
 
@@ -53,12 +53,12 @@ cd jarvis/showcase/tauri
 # how-it-works.md
 
 1. Hold ⌃ + ⌥ and talk
-2. Jarvis reads your notes
+2. Atlas reads your notes
 3. It answers out loud
 4. It points, draws or clicks
 ```
 
-<p align="center"><img src="docs/art/jarvis-shows-you-how.gif" width="49%" alt="Jarvis rings the button to click"> <img src="docs/art/jarvis-explains.gif" width="49%" alt="Jarvis sketches an answer on screen"></p>
+<p align="center"><img src="docs/art/jarvis-shows-you-how.gif" width="49%" alt="Atlas rings the button to click"> <img src="docs/art/jarvis-explains.gif" width="49%" alt="Atlas sketches an answer on screen"></p>
 
 ## Second brain
 

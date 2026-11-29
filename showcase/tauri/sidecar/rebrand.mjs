@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 export const REBRAND = [
   // ChatGPT sign-in callback (@kenkaiiii/gg-core).
-  ["<h1>You're signed in to GG Coder.</h1>", "<h1>You're signed in to Jarvis.</h1>"],
+  ["<h1>You're signed in to GG Coder.</h1>", "<h1>You're signed in to Atlas.</h1>"],
   // A connection's (MCP server's) OAuth callback (@kenkaiiii/ggcoder/mcp).
-  ['<p>You can close this tab and return to GG Coder.</p>', '<p>You can close this tab and return to Jarvis.</p>'],
+  ['<p>You can close this tab and return to GG Coder.</p>', '<p>You can close this tab and return to Atlas.</p>'],
 ];
 
 /** Rebrands the pages in these files in place; throws naming any page found in none of them. */
