@@ -11,8 +11,8 @@ process.env.JARVIS_DATA_DIR = path.join(TMP, 'import');
 process.on('exit', () => fs.rmSync(TMP, { recursive: true, force: true }));
 const { migrateData, moveOldRoot, dataPaths, DATA_DIR, CONFIG_PATH, JARVIS_DIR } = await import('../datadir.mjs');
 
-assert.equal(JARVIS_DIR, path.join(TMP, 'import', 'Jarvis'), 'JARVIS_DATA_DIR stands in for the home folder');
-assert.equal(DATA_DIR, path.join(TMP, 'import', 'Jarvis', 'Data'));
+assert.equal(JARVIS_DIR, path.join(TMP, 'import', 'Atlas'), 'JARVIS_DATA_DIR stands in for the home folder');
+assert.equal(DATA_DIR, path.join(TMP, 'import', 'Atlas', 'Data'));
 assert.equal(CONFIG_PATH, path.join(DATA_DIR, 'settings.json'));
 
 let n = 0;
@@ -40,8 +40,8 @@ const full = {
 {
   const t = setup();
   const p = t.run();
-  assert.deepEqual([p.dir, p.legacy, p.migrated], [path.join(t.home, 'Jarvis', 'Data'), false, false]);
-  assert.ok(!fs.existsSync(path.join(t.home, 'Jarvis')), 'nothing is created until something is saved');
+  assert.deepEqual([p.dir, p.legacy, p.migrated], [path.join(t.home, 'Atlas', 'Data'), false, false]);
+  assert.ok(!fs.existsSync(path.join(t.home, 'Atlas')), 'nothing is created until something is saved');
 }
 
 // A full move: everything copied, settings renamed, junk skipped, the model renamed across, originals kept.
@@ -63,8 +63,8 @@ const full = {
   assert.equal(fs.readFileSync(path.join(t.old, 'sidekick', 'memory.json'), 'utf8'), memory, 'the old copy is kept');
   assert.equal(fs.readFileSync(path.join(t.old, 'sidekick.json'), 'utf8'), settings);
   const moved = fs.readFileSync(path.join(t.old, 'sidekick', 'MOVED.txt'), 'utf8');
-  assert.match(moved, /Jarvis now keeps its data in/); assert.ok(moved.includes(D)); assert.match(moved, /You can delete them/);
-  assert.deepEqual(fs.readdirSync(path.join(t.home, 'Jarvis')), ['Data'], 'no temporary folder left');
+  assert.match(moved, /Atlas now keeps its data in/); assert.ok(moved.includes(D)); assert.match(moved, /You can delete them/);
+  assert.deepEqual(fs.readdirSync(path.join(t.home, 'Atlas')), ['Data'], 'no temporary folder left');
   if (process.platform !== 'win32') assert.equal((fs.statSync(path.join(D, 'memory.json')).mode & 0o777).toString(8), '600', 'still private');
 
   // Running again changes nothing, even after the old copy changes.
@@ -90,7 +90,7 @@ const full = {
   const p = t.run({ afterCopy: (tmp) => fs.writeFileSync(path.join(tmp, 'memory.json'), '{"version":1') });
   assert.equal(p.legacy, true); assert.equal(p.migrated, false);
   assert.equal(p.dir, path.join(t.old, 'sidekick')); assert.equal(p.config, path.join(t.old, 'sidekick.json'));
-  assert.deepEqual(fs.readdirSync(path.join(t.home, 'Jarvis')), [], 'the temporary folder is removed and Data/ never appears');
+  assert.deepEqual(fs.readdirSync(path.join(t.home, 'Atlas')), [], 'the temporary folder is removed and Data/ never appears');
   assert.ok(fs.existsSync(path.join(t.old, 'sidekick', 'models')) && !fs.existsSync(path.join(t.old, 'sidekick', 'MOVED.txt')), 'the old place is untouched');
   assert.match(t.logs.join('\n'), /couldn't move data .*didn't copy whole/);
   const missing = setup(full).run({ afterCopy: (tmp) => fs.rmSync(path.join(tmp, 'sessions'), { recursive: true }) });
@@ -109,7 +109,7 @@ const full = {
 // Temporary folders left by a crash are cleared first; a live process's is left alone.
 {
   const t = setup(full);
-  const dead = path.join(t.home, 'Jarvis', '.Data-999999999.tmp'), live = path.join(t.home, 'Jarvis', `.Data-${process.ppid}.tmp`);
+  const dead = path.join(t.home, 'Atlas', '.Data-999999999.tmp'), live = path.join(t.home, 'Atlas', `.Data-${process.ppid}.tmp`);
   fs.mkdirSync(path.join(dead, 'sessions'), { recursive: true }); fs.writeFileSync(path.join(dead, 'memory.json'), 'half');
   fs.mkdirSync(live, { recursive: true });
   assert.ok(t.run().migrated);
@@ -121,7 +121,7 @@ const full = {
 {
   const t = setup(full);
   const p = t.run({ agent: true });
-  assert.equal(p.legacy, true); assert.ok(!fs.existsSync(path.join(t.home, 'Jarvis')));
+  assert.equal(p.legacy, true); assert.ok(!fs.existsSync(path.join(t.home, 'Atlas')));
   t.run();
   assert.equal(t.run({ agent: true }).legacy, false, 'and the new place once it exists');
 }
@@ -133,7 +133,7 @@ const full = {
   fs.writeFileSync(path.join(base, 'sidekick', 'memory.json'), memory);
   fs.writeFileSync(path.join(base, 'sidekick.json'), settings);
   const p = dataPaths({ JARVIS_DATA_DIR: base });
-  assert.equal(p.dir, path.join(base, 'Jarvis', 'Data')); assert.ok(p.migrated);
+  assert.equal(p.dir, path.join(base, 'Atlas', 'Data')); assert.ok(p.migrated);
   assert.equal(fs.readFileSync(path.join(p.dir, 'settings.json'), 'utf8'), settings);
   assert.equal(dataPaths({ JARVIS_DATA_DIR: base }), p, 'resolved once');
 }
@@ -150,19 +150,20 @@ const full = {
   assert.ok(fs.existsSync(path.join(p.root, 'Agents', 'site')), 'and the agents\' folders');
   assert.ok(!fs.existsSync(oldRoot), 'the old folder is gone (renamed, not copied)');
   assert.ok(t.logs.some((m) => /moved .*Roamies to .*Jarvis/.test(m)));
-  assert.equal(t.run().root, p.root, 'running again changes nothing');
+  const again = t.run();
+  assert.equal(again.root, path.join(t.home, 'Atlas'), 'second run moves Jarvis to Atlas');
 }
 {
   const t = setup();
   fs.mkdirSync(path.join(t.home, 'Roamies', 'Data'), { recursive: true });
   fs.mkdirSync(path.join(t.home, 'Jarvis', 'Data'), { recursive: true });
-  assert.equal(moveOldRoot(t.home, { log: () => {} }), path.join(t.home, 'Jarvis'), 'an existing ~/Jarvis wins');
+  assert.equal(moveOldRoot(t.home, { log: () => {} }), path.join(t.home, 'Atlas'), 'an existing ~/Jarvis moves to ~/Atlas');
   assert.ok(fs.existsSync(path.join(t.home, 'Roamies')), 'and the old one is left alone');
 }
 {
   const t = setup();
   fs.mkdirSync(path.join(t.home, 'Roamies', 'Data'), { recursive: true });
   assert.equal(moveOldRoot(t.home, { agent: true }), path.join(t.home, 'Roamies'), 'a background agent never moves it');
-  assert.equal(moveOldRoot(path.join(t.home, 'nowhere'), { log: () => {} }), path.join(t.home, 'nowhere', 'Jarvis'), 'no old folder: the new place');
+  assert.equal(moveOldRoot(path.join(t.home, 'nowhere'), { log: () => {} }), path.join(t.home, 'nowhere', 'Atlas'), 'no old folder: the new place');
 }
 console.log('datadir tests: passed');
