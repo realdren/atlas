@@ -32,7 +32,7 @@
     },
     "createUpdaterArtifacts": false,
     "externalBin": [
-      "binaries/jarvis-node"
+      "binaries/atlas-node"
     ]
   }
 }

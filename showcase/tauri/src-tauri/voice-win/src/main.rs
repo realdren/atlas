@@ -1,4 +1,4 @@
-// Voice helper for Jarvis on Windows and Linux: the twin of voice/main.swift, with the same JSON lines in and out.
+// Voice helper for Atlas on Windows and Linux: the twin of voice/main.swift, with the same JSON lines in and out.
 // Watches the talk chord (GetAsyncKeyState on Windows, the X server on Linux X11 sessions; neither needs a
 // permission), records the default microphone and
 // transcribes on this PC with NVIDIA Parakeet TDT 0.6B v3 (int8 ONNX via parakeet-rs). Parakeet isn't a
@@ -6,16 +6,16 @@
 // Hold the chord = push-to-talk (release sends). Quick tap = hands-free (ends on a pause or another tap).
 // While the chord is held, moving the cursor round something circles it (ink.rs); the circled area goes out with
 // what was said, as on macOS (Windows only). On Wayland no app can watch the keyboard, so there {"cmd":"toggle"}
-// (sent for `jarvis --talk`, which people bind to a key) starts a take, and sends it when it comes again or on a
+// (sent for `atlas --talk`, which people bind to a key) starts a take, and sends it when it comes again or on a
 // pause. With the wake word on, the mic stays open between takes and each thing said is read once, on this PC, for
 // "Hey Jarvis" (wake.rs); hearing it starts a hands-free take. Exits when stdin closes.
 //
-// jarvis-voice --model <dir> [--chord control,option]   normal use (Jarvis starts it)
-// jarvis-voice --perms                                   prints {"type":"perms","mic":…}
-// jarvis-voice --devices                                 prints {"type":"devices",…}: every mic, the default, formats
-// jarvis-voice --model <dir> --transcribe <wav>          dev: transcribe a file and exit
-// jarvis-voice --model <dir> --test-audio <wav>          dev: a file stands in for the mic ({"cmd":"listen"} starts)
-// jarvis-voice --model <dir> --test-audio <wav> --wake   dev: the same with the wake word on, so "Hey Jarvis" starts
+// atlas-voice --model <dir> [--chord control,option]   normal use (Atlas starts it)
+// atlas-voice --perms                                   prints {"type":"perms","mic":…}
+// atlas-voice --devices                                 prints {"type":"devices",…}: every mic, the default, formats
+// atlas-voice --model <dir> --transcribe <wav>          dev: transcribe a file and exit
+// atlas-voice --model <dir> --test-audio <wav>          dev: a file stands in for the mic ({"cmd":"listen"} starts)
+// atlas-voice --model <dir> --test-audio <wav> --wake   dev: the same with the wake word on, so "Hey Jarvis" starts
 //                                                         a take (tests/wake_e2e.rs runs it on a spoken recording)
 
 mod audio;
