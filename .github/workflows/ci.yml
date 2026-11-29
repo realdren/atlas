@@ -74,18 +74,18 @@ jobs:
       - name: Test the macOS voice helper
         if: runner.os == 'macOS'
         run: |
-          src-tauri/binaries/jarvis-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-gain
-          src-tauri/binaries/jarvis-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-wake
-          src-tauri/binaries/jarvis-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-snap
-          src-tauri/binaries/jarvis-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-clicks
-          src-tauri/binaries/jarvis-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-chord
-          src-tauri/binaries/jarvis-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-mics
-          src-tauri/binaries/jarvis-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-livemic
+          src-tauri/binaries/atlas-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-gain
+          src-tauri/binaries/atlas-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-wake
+          src-tauri/binaries/atlas-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-snap
+          src-tauri/binaries/atlas-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-clicks
+          src-tauri/binaries/atlas-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-chord
+          src-tauri/binaries/atlas-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-mics
+          src-tauri/binaries/atlas-voice-"$(rustc -vV | sed -n 's/^host: //p')" --test-livemic
 
       - name: Test the macOS hands helper
         if: runner.os == 'macOS'
         run: |
-          src-tauri/binaries/jarvis-hands-"$(rustc -vV | sed -n 's/^host: //p')" --self-test
+          src-tauri/binaries/atlas-hands-"$(rustc -vV | sed -n 's/^host: //p')" --self-test
 
       # The shell's own checks (second-launch flags; on Linux the session, click areas, autostart and screenshots).
       - name: Test the app shell
@@ -109,13 +109,13 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           cargo test --release --locked --manifest-path src-tauri/hands-win/Cargo.toml --target x86_64-pc-windows-msvc
-          src-tauri/binaries/jarvis-hands-x86_64-pc-windows-msvc.exe --self-test
+          src-tauri/binaries/atlas-hands-x86_64-pc-windows-msvc.exe --self-test
 
       # The real helper against a real app (Notepad): list, locate, capture, read, fill, read back, OCR (skipped with a
       # reason when the runner has no OCR language) and refusing a terminal.
       - name: Smoke test the Windows hands helper
         if: runner.os == 'Windows'
-        run: src-tauri/binaries/jarvis-hands-x86_64-pc-windows-msvc.exe --smoke
+        run: src-tauri/binaries/atlas-hands-x86_64-pc-windows-msvc.exe --smoke
 
       # The debug app starts under a virtual X screen, moves the old-layout sidekick.json into Jarvis/Data, starts its
       # sidecar (its "start" log line, in Jarvis/Data/logs) and keeps running; a
@@ -134,7 +134,7 @@ jobs:
           for _ in $(seq 60); do
             sleep 1
             kill -0 $pid 2>/dev/null || break
-            if grep -qs ' start ' "$JARVIS_DATA_DIR"/Jarvis/Data/logs/*.log; then started=true; break; fi
+            if grep -qs ' start ' "$JARVIS_DATA_DIR"/Atlas/Data/logs/*.log; then started=true; break; fi
           done
           shaped=false
           if $started; then
@@ -149,10 +149,10 @@ jobs:
           alive=false; kill -0 $pid 2>/dev/null && alive=true
           kill $pid 2>/dev/null
           if ! { $started && $alive && $shaped; }; then
-            tail -40 "$RUNNER_TEMP/app.log"; tail -40 "$HOME/Jarvis/Data/logs/sidekick.log" "$JARVIS_DATA_DIR"/Jarvis/Data/logs/*.log 2>/dev/null
-            echo "Jarvis didn't start properly (sidecar started: $started, still running: $alive, Jarvis on screen: $shaped)"; exit 1
+            tail -40 "$RUNNER_TEMP/app.log"; tail -40 "$HOME/Jarvis/Data/logs/sidekick.log" "$JARVIS_DATA_DIR"/Atlas/Data/logs/*.log 2>/dev/null
+            echo "Atlas didn't start properly (sidecar started: $started, still running: $alive, Atlas on screen: $shaped)"; exit 1
           fi
-          echo "Jarvis started its sidecar and showed Jarvis (pid $pid)"
+          echo "Atlas started its sidecar and showed Atlas (pid $pid)"
           SH
           dbus-run-session -- xvfb-run -a -s '-screen 0 1600x1000x24' bash "$RUNNER_TEMP/smoke.sh"
 
@@ -164,7 +164,7 @@ jobs:
           $data = Join-Path $env:RUNNER_TEMP 'jarvis-data'
           $env:JARVIS_DATA_DIR = $data
           $p = Start-Process -FilePath src-tauri/target/debug/jarvis.exe -PassThru
-          $logs = Join-Path $data 'Jarvis/Data/logs'
+          $logs = Join-Path $data 'Atlas/Data/logs'
           $started = $false
           for ($i = 0; $i -lt 60; $i++) {
             Start-Sleep -Seconds 1
@@ -174,7 +174,7 @@ jobs:
           $alive = -not $p.HasExited
           if ($alive) { taskkill /PID $p.Id /T /F | Out-Null }
           if (-not ($started -and $alive)) {
-            Get-Content (Join-Path $env:USERPROFILE 'Jarvis/Data/logs/sidekick.log') -ErrorAction SilentlyContinue | Select-Object -Last 40
-            throw "Jarvis didn't start its sidecar (started: $started, still running: $alive)"
+            Get-Content (Join-Path $env:USERPROFILE 'Atlas/Data/logs/sidekick.log') -ErrorAction SilentlyContinue | Select-Object -Last 40
+            throw "Atlas didn't start its sidecar (started: $started, still running: $alive)"
           }
-          "Jarvis started its sidecar (pid $($p.Id))"
+          "Atlas started its sidecar (pid $($p.Id))"
