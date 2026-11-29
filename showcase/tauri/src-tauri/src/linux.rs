@@ -56,7 +56,7 @@ pub(crate) fn init() {
 
 fn trace() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("JARVIS_TRACE").is_some())
+    *ON.get_or_init(|| std::env::var_os("ATLAS_TRACE").or_else(|| std::env::var_os("JARVIS_TRACE")).is_some())
 }
 
 // ---------- click-through by region ----------
