@@ -21,7 +21,7 @@
 
   # Keep in step with the "Attach to a draft release" step in .github/workflows/release.yml.
   $name = 'Atlas-windows-x64-setup.exe'
-  $repo = if ($env:ATLAS_REPO) { $env:ATLAS_REPO } else { if ($env:JARVIS_REPO) { $env:JARVIS_REPO } else { 'EricTechPro/jarvis' } }
+  $repo = if ($env:ATLAS_REPO) { $env:ATLAS_REPO } else { if ($env:JARVIS_REPO) { $env:JARVIS_REPO } else { 'realdren/atlas' } }
   $url = $env:ATLAS_URL
   if (-not $url) {
     if ($env:ATLAS_VERSION) { $url = "https://github.com/$repo/releases/download/$($env:ATLAS_VERSION)/$name" }

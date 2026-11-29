@@ -27,7 +27,7 @@
 macOS and Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EricTechPro/jarvis/main/get.sh | bash
+curl -fsSL https://raw.githubusercontent.com/realdren/atlas/main/get.sh | bash
 ```
 
 Windows (PowerShell):
@@ -39,8 +39,8 @@ curl.exe -fsSL https://raw.githubusercontent.com/EricTechPro/jarvis/main/get.ps1
 Build from source instead:
 
 ```bash
-git clone https://github.com/EricTechPro/jarvis.git
-cd jarvis/showcase/tauri
+git clone https://github.com/realdren/atlas.git
+cd atlas/showcase/tauri
 (cd sidecar && npm ci && npm test)
 ./build.sh
 ```

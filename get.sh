@@ -119,7 +119,7 @@ EOF
 
 main() {
   local version="${ATLAS_VERSION:-${JARVIS_VERSION:-}}" open=1
-  local repo="${ATLAS_REPO:-${JARVIS_REPO:-EricTechPro/jarvis}}"
+  local repo="${ATLAS_REPO:-${JARVIS_REPO:-realdren/atlas}}"
 
   while [ $# -gt 0 ]; do
     case "$1" in
